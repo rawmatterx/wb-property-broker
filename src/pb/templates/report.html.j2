@@ -5,98 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Property deals — {{ run_date }}</title>
 <style>
-  :root { --ink:#1d2430; --muted:#5e6878; --line:#dde2ea; --bg:#f6f7f9; --card:#fff;
-          --A:#1f7a4d; --B:#2f6db5; --C:#b07a12; --D:#b23b3b; }
+  :root { --ink:#1d2430; --muted:#5e6878; --line:#dde2ea; --bg:#f6f7f9; --card:#fff; --track:#e8ecf2;
+          --A:#1f7a4d; --B:#2f6db5; --C:#b07a12; --D:#b23b3b; --shadow:0 1px 2px rgba(29,36,48,.06); }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  body { margin:0; font:15px/1.55 -apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
   main { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
-  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:19px; margin:34px 0 10px; }
-  .sub { color:var(--muted); margin:0 0 18px; }
-  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#fafbfc; }
-  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .g { display:inline-block; min-width:26px; text-align:center; font-weight:700; color:#fff; border-radius:4px; padding:0 6px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:19px; margin:36px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+  a { color:var(--B); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .muted, .meta { color:var(--muted); font-size:13px; }
+  /* grade badges */
+  .g { display:inline-block; min-width:26px; text-align:center; font-weight:700; color:#fff; border-radius:6px; padding:0 6px; font-size:13px; line-height:22px; }
   .gA{background:var(--A)} .gB{background:var(--B)} .gC{background:var(--C)} .gD{background:var(--D)}
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
-  .card h3 { margin:0 0 2px; font-size:17px; } .meta { color:var(--muted); font-size:13px; }
-  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:12px; }
-  .cols h4 { margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  .cols ul { margin:0; padding-left:18px; } .bar { height:6px; background:#e8ecf2; border-radius:3px; margin:2px 0 6px; }
-  .bar span { display:block; height:6px; border-radius:3px; background:var(--B); }
-  dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0; } dt { color:var(--muted); } dd { margin:0; }
-  .neg { color:var(--D); } a { color:var(--B); word-break:break-all; }
-  .land { margin-top:12px; padding:10px 12px; background:#fff8e8; border:1px solid #f0dfb4; border-radius:8px; }
-  details { margin-top:30px; } summary { cursor:pointer; font-weight:600; font-size:17px; }
-  .notes { background:#eef3fb; border:1px solid #cddcf3; border-radius:8px; padding:10px 14px; margin:0 0 14px; }
-  @media (max-width: 760px) { table { display:block; overflow-x:auto; white-space:nowrap; } }
-  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  /* KPI tiles */
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:0 0 8px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:var(--shadow); min-width:0; }
+  .kpi .label { font-size:12px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; color:var(--muted); margin-bottom:4px; }
+  .kpi .value { font-size:24px; font-weight:700; display:flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; }
+  .kpi .value small { font-size:14px; font-weight:400; color:var(--muted); }
+  .kpi .foot { font-size:13px; color:var(--muted); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .notes { background:#eef3fb; border:1px solid #cddcf3; border-radius:10px; padding:10px 14px; margin:16px 0 0; font-size:14px; }
+  .notes ul { margin:4px 0 0; padding-left:18px; }
+  /* tables */
+  .tbl { width:100%; border-collapse:separate; border-spacing:0; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:var(--shadow); }
+  .tbl th, .tbl td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .tbl tr:last-child td { border-bottom:0; }
+  .tbl th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#fafbfc; font-weight:600; }
+  .tbl th.num, .tbl td.num { text-align:right; }
+  .score { display:inline-flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; font-weight:600; }
+  .mini { display:inline-block; width:48px; height:6px; background:var(--track); border-radius:3px; overflow:hidden; }
+  .mini span { display:block; height:6px; background:var(--B); }
+  /* budget bands: three columns of ranked mini-cards (each band is a table so rows stay one pattern) */
+  .bands { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .bands h2 { font-size:17px; margin:36px 0 12px; }
+  .minis, .minis tbody, .minis tr, .minis td { display:block; width:100%; }
+  .minis tr { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .minis td { padding:0; }
+  .mc-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .mc-top .score { font-size:15px; } .mc-price { font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; }
+  .mc-title { font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mc-foot { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:2px; }
+  .rank { color:var(--muted); font-size:12px; font-weight:600; }
+  .empty { color:var(--muted); font-size:13px; }
+  /* listing cards */
+  .card { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--B); border-radius:12px; padding:18px 20px; margin:0 0 18px; box-shadow:var(--shadow); }
+  .card[data-grade="A"]{border-left-color:var(--A)} .card[data-grade="B"]{border-left-color:var(--B)} .card[data-grade="C"]{border-left-color:var(--C)} .card[data-grade="D"]{border-left-color:var(--D)}
+  .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px; }
+  .card h3 { margin:0; font-size:17px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:3px 8px; white-space:nowrap; }
+  .pill .k { font-size:11px; font-weight:700; letter-spacing:.05em; color:var(--muted); } .pill .v { font-weight:700; font-variant-numeric:tabular-nums; }
+  .cols { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:14px; }
+  .cols h4 { margin:0 0 10px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
+  .cols ul { margin:0 0 14px; padding-left:18px; font-size:14px; } .cols li { margin-bottom:3px; }
+  .factor { display:flex; justify-content:space-between; font-size:13px; } .factor b { font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:var(--track); border-radius:3px; margin:4px 0 10px; overflow:hidden; }
+  .bar span { display:block; height:6px; background:var(--B); }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px; }
+  .stat { background:var(--bg); border-radius:8px; padding:8px 10px; min-width:0; }
+  .stat dt { color:var(--muted); margin:0 0 2px; } .stat dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat dd .meta { font-weight:400; font-size:12px; display:block; }
+  .stat.wide { grid-column:span 2; }
+  .stat.flow { display:flex; justify-content:space-between; align-items:center; background:#fff8e8; border:1px solid #f0dfb4; }
+  .stat.flow dt { margin:0; }
+  .neg { color:var(--D); }
+  .land { margin-top:14px; padding:10px 14px; background:#fff8e8; border:1px solid #f0dfb4; border-radius:10px; font-size:14px; }
+  .land ul { margin:6px 0 0; padding-left:18px; }
+  .links { margin:14px 0 0; word-break:break-all; }
+  details { margin-top:32px; } summary { cursor:pointer; font-weight:600; font-size:17px; }
+  details .tbl { margin-top:12px; } details td a { word-break:break-all; }
+  footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  @media (max-width: 760px) { table.tbl { display:block; overflow-x:auto; white-space:nowrap; } .kpis { grid-template-columns:1fr 1fr; } .bands, .cols { grid-template-columns:1fr; } .bands h2 { margin-top:24px; } }
+  @media print { body { background:#fff; } .card, .kpi, .tbl, .minis tr { box-shadow:none; } .card, .minis tr, .kpi { break-inside:avoid; } details { display:block; } a { color:var(--ink); } }
 </style>
 </head>
 <body><main>
+{%- macro score(v) -%}<span class="score">{{ '%.0f'|format(v) }}<span class="mini"><span style="width:{{ '%.0f'|format(v) }}%"></span></span></span>{%- endmacro %}
 <h1>Property deals — Kolkata &amp; suburbs</h1>
 <p class="sub">Run {{ run_id }} · {{ run_date }} · Budgets: {{ band_labels|join(' · ') }} · {{ cards|length }} above {{ cutoff|round|int }}{% if below_cutoff %} ({{ below_cutoff }} hidden below the cutoff){% endif %}, {{ rejected|length }} rejected · areas: {{ localities|join(", ") }}</p>
+
+{%- set ns = namespace(yld=none, yi=none) %}
+{%- for i in cards if i.x.net_yield is not none and (ns.yld is none or i.x.net_yield > ns.yld) %}{% set ns.yld = i.x.net_yield %}{% set ns.yi = i %}{% endfor %}
+<section class="kpis" id="kpis">
+  <div class="kpi"><div class="label">Listings</div>
+    <div class="value"><span data-kpi="shown">{{ cards|length }}</span> <small>above {{ cutoff|round|int }}</small></div>
+    <div class="foot">{{ below_cutoff }} hidden below the cutoff</div></div>
+  <div class="kpi"><div class="label">Best deal</div>
+    {% if top %}{% set t0 = top[0] %}<div class="value"><span data-kpi="best">{{ '%.0f'|format(t0.total) }}</span> <span class="g g{{ t0.grade }}">{{ t0.grade }}</span></div>
+    <div class="foot"><a href="#l{{ t0.id }}">{{ t0.locality }} · {{ t0.price|inr }}</a></div>
+    {% else %}<div class="value">–</div><div class="foot">Nothing above the cutoff</div>{% endif %}</div>
+  <div class="kpi"><div class="label">Best net yield</div>
+    {% if ns.yi %}<div class="value">{{ ns.yld|pct }}</div><div class="foot"><a href="#l{{ ns.yi.id }}">{{ ns.yi.locality }} · {{ ns.yi.price|inr }}</a></div>
+    {% else %}<div class="value">–</div><div class="foot">No rent estimate yet</div>{% endif %}</div>
+  <div class="kpi"><div class="label">Rejected</div>
+    <div class="value">{{ rejected|length }}</div><div class="foot"><a href="#rejected">Failed a hard rule</a></div></div>
+</section>
 {% if notes %}<div class="notes"><strong>Notes for this run:</strong><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul></div>{% endif %}
 
 {% if watch_changes %}
 <h2 id="watchlist-changes">Watchlist changes</h2>
-<table><tr><th>Listing</th><th>Change</th><th class="num">Was</th><th class="num">Now</th></tr>
+<table class="tbl"><tr><th>Listing</th><th>Change</th><th class="num">Was</th><th class="num">Now</th></tr>
 {% for c in watch_changes %}<tr><td>{{ c.title }}</td><td>{{ c.kind|replace("_"," ") }}</td><td class="num">{{ c.old|inr }}</td><td class="num">{{ c.new|inr }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 
 <h2>Top picks</h2>
-<table id="top-picks"><tr><th>Grade</th><th class="num">Score</th><th>Type</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">Net yield</th></tr>
-{% for i in top %}<tr data-score="{{ '%.1f'|format(i.total) }}"><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td class="num">{{ '%.0f'|format(i.total) }}</td><td>{{ i.type }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ i.x.net_yield|pct }}</td></tr>{% endfor %}
+<table class="tbl" id="top-picks"><tr><th>Grade</th><th>Score</th><th>Type</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">Net yield</th></tr>
+{% for i in top %}<tr data-score="{{ '%.1f'|format(i.total) }}"><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td>{{ score(i.total) }}</td><td>{{ i.type }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ i.x.net_yield|pct }}</td></tr>{% endfor %}
 </table>
 
+<div class="bands">
 {% for b, rows in band_tops %}
+<div>
 <h2>Best in {{ b.label }}</h2>
-<table id="band-{{ b.key }}"><tr><th>Grade</th><th class="num">Score</th><th>Type</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">Net yield</th></tr>
-{% for i in rows %}<tr><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td class="num">{{ '%.0f'|format(i.total) }}</td><td>{{ i.type }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ i.x.net_yield|pct }}</td></tr>{% endfor %}
+<table class="minis" id="band-{{ b.key }}">
+{% for i in rows %}<tr><td>
+  <div class="mc-top"><span class="score"><span class="rank">#{{ loop.index }}</span> <span class="g g{{ i.grade }}">{{ i.grade }}</span> {{ '%.0f'|format(i.total) }}</span><span class="mc-price">{{ i.price|inr }}</span></div>
+  <div class="mc-title"><a href="#l{{ i.id }}">{{ i.title }}</a></div>
+  <div class="mc-foot"><span>{{ i.locality }} · {{ i.type }}</span><span>{{ i.x.net_yield|pct }} yield</span></div>
+</td></tr>{% else %}<tr><td class="empty">Nothing above the cutoff in this budget.</td></tr>{% endfor %}
 </table>
+</div>
 {% endfor %}
+</div>
 
 {% for t, rows in by_type.items() if rows %}
 <h2>{{ type_titles[t] }}</h2>
-<table id="table-{{ t }}"><tr><th>Grade</th><th class="num">Score</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">₹/sq ft</th><th class="num">{% if t == 'plot' %}Road (ft){% else %}Net yield{% endif %}</th></tr>
-{% for i in rows %}<tr><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td class="num">{{ '%.0f'|format(i.total) }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ '{:,}'.format(i.x.psf) if i.x.psf else '–' }}</td><td class="num">{% if t == 'plot' %}{{ '%g'|format(i.road) if i.road else '–' }}{% else %}{{ i.x.net_yield|pct }}{% endif %}</td></tr>{% endfor %}
+<table class="tbl" id="table-{{ t }}"><tr><th>Grade</th><th>Score</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">₹/sq ft</th><th class="num">{% if t == 'plot' %}Road (ft){% else %}Net yield{% endif %}</th></tr>
+{% for i in rows %}<tr><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td>{{ score(i.total) }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ '{:,}'.format(i.x.psf) if i.x.psf else '–' }}</td><td class="num">{% if t == 'plot' %}{{ '%g'|format(i.road) if i.road else '–' }}{% else %}{{ i.x.net_yield|pct }}{% endif %}</td></tr>{% endfor %}
 </table>
 {% endfor %}
 
 <h2>Every graded listing</h2>
 {% for i in cards %}
-<div class="card" data-type="{{ i.type }}" id="l{{ i.id }}">
-  <h3><span class="g g{{ i.grade }}">{{ i.grade }}</span> {{ i.title }} <span class="meta">· score {{ '%.0f'|format(i.total) }}/100 · grade {{ i.grade }}</span></h3>
-  <div class="meta">{{ i.type }} · {{ i.locality }}{% if i.bhk %} · {{ i.bhk }} BHK{% endif %} · {{ '{:,.0f}'.format(i.area) }} sq ft · {{ i.price|inr }}{% if i.possession %} · {{ i.possession|replace("_"," ") }}{% endif %}{% if i.rera %} · WBRERA {{ i.rera }}{% endif %}</div>
+<div class="card" data-grade="{{ i.grade }}" data-type="{{ i.type }}" id="l{{ i.id }}">
+  <div class="card-head"><h3>{{ i.title }}</h3>
+    <span class="pill"><span class="k">SCORE</span><span class="v">{{ '%.0f'|format(i.total) }}/100</span><span class="g g{{ i.grade }}" title="grade {{ i.grade }}">{{ i.grade }}</span></span></div>
+  <div class="meta">{{ i.type }} · {{ i.locality }}{% if i.bhk %} · {{ i.bhk }} BHK{% endif %} · {{ '{:,.0f}'.format(i.area) }} sq ft · {{ i.price|inr }}{% if i.possession %} · {{ i.possession|replace("_"," ") }}{% endif %}{% if i.rera %} · WBRERA {{ i.rera }}{% endif %} · grade {{ i.grade }}</div>
   <div class="cols">
     <div><h4>Scores</h4>
-      {% for label, w, v in i.components %}<div>{{ label }} <span class="meta">(weight {{ w }})</span> — {{ '%.0f'|format(v) if v is not none else '–' }}</div><div class="bar"><span style="width:{{ v or 0 }}%"></span></div>{% endfor %}
+      {% for label, w, v in i.components %}<div class="factor"><span>{{ label }} <span class="meta">(weight {{ w }})</span></span><b>{{ '%.0f'|format(v) if v is not none else '–' }}</b></div><div class="bar"><span style="width:{{ v or 0 }}%"></span></div>{% endfor %}
     </div>
     <div><h4>Why</h4>{% if i.why %}<ul>{% for w in i.why %}<li>{{ w }}</li>{% endfor %}</ul>{% else %}<p class="meta">No standout strengths.</p>{% endif %}
-      <h4 style="margin-top:10px">Risks</h4>{% if i.risks %}<ul>{% for r in i.risks %}<li>{{ r }}</li>{% endfor %}</ul>{% else %}<p class="meta">None flagged.</p>{% endif %}
+      <h4>Risks</h4>{% if i.risks %}<ul>{% for r in i.risks %}<li>{{ r }}</li>{% endfor %}</ul>{% else %}<p class="meta">None flagged.</p>{% endif %}
     </div>
-    <div><h4>Money</h4><dl>
-      {% if i.x.cost %}<dt>Total cost</dt><dd>{{ i.x.cost.total|inr }} <span class="meta">(stamp {{ i.x.cost.stamp_duty|inr }}, reg. {{ i.x.cost.registration|inr }}{% if i.x.cost.gst %}, GST {{ i.x.cost.gst|inr }}{% endif %}, broker {{ i.x.cost.broker|inr }})</span></dd>{% endif %}
-      <dt>EMI</dt><dd>{{ i.x.emi|inr }}/month on {{ i.x.loan_principal|inr }} loan</dd>
-      {% if i.x.rent %}<dt>Est. rent</dt><dd>{{ i.x.rent|inr }}/month <span class="meta">({{ i.x.rent_confidence }}, {{ i.x.rent_comps }} comps)</span></dd>
-      <dt>Yield</dt><dd>gross {{ i.x.gross_yield|pct }}, net {{ i.x.net_yield|pct }}</dd>
-      <dt>Cash flow</dt><dd class="{{ 'neg' if i.x.cash_flow is not none and i.x.cash_flow < 0 }}">{{ i.x.cash_flow|inr }}/month</dd>{% endif %}
-      {% if i.x.psf_vs_median_pct is not none %}<dt>vs area</dt><dd>{{ '%+.0f'|format(i.x.psf_vs_median_pct) }}% vs median ₹/sq ft</dd>{% endif %}
-      {% if i.enr.get('metro_km') is not none %}<dt>Metro</dt><dd>{{ i.enr.metro_km }} km walk ({{ i.enr.metro_station }})</dd>{% endif %}
-      {% if i.enr.get('rail_km') is not none %}<dt>Rail</dt><dd>{{ i.enr.rail_km }} km walk ({{ i.enr.rail_station }})</dd>{% endif %}
+    <div><h4>Money</h4><dl class="stats">
+      {% if i.x.cost %}<div class="stat wide"><dt>Total cost</dt><dd>{{ i.x.cost.total|inr }} <span class="meta">stamp {{ i.x.cost.stamp_duty|inr }}, reg. {{ i.x.cost.registration|inr }}{% if i.x.cost.gst %}, GST {{ i.x.cost.gst|inr }}{% endif %}, broker {{ i.x.cost.broker|inr }}</span></dd></div>{% endif %}
+      <div class="stat"><dt>EMI</dt><dd>{{ i.x.emi|inr }}/mo <span class="meta">on {{ i.x.loan_principal|inr }} loan</span></dd></div>
+      {% if i.x.rent %}<div class="stat"><dt>Est. rent</dt><dd>{{ i.x.rent|inr }}/mo <span class="meta">{{ i.x.rent_confidence }}, {{ i.x.rent_comps }} comps</span></dd></div>
+      <div class="stat"><dt>Yield</dt><dd>net {{ i.x.net_yield|pct }} <span class="meta">gross {{ i.x.gross_yield|pct }}</span></dd></div>{% endif %}
+      {% if i.x.psf_vs_median_pct is not none %}<div class="stat"><dt>vs area</dt><dd>{{ '%+.0f'|format(i.x.psf_vs_median_pct) }}% <span class="meta">vs median ₹/sq ft</span></dd></div>{% endif %}
+      {% if i.enr.get('metro_km') is not none %}<div class="stat"><dt>Metro</dt><dd>{{ i.enr.metro_km }} km walk <span class="meta">{{ i.enr.metro_station }}</span></dd></div>{% endif %}
+      {% if i.enr.get('rail_km') is not none %}<div class="stat"><dt>Rail</dt><dd>{{ i.enr.rail_km }} km walk <span class="meta">{{ i.enr.rail_station }}</span></dd></div>{% endif %}
+      {% if i.x.rent %}<div class="stat wide flow"><dt>Cash flow</dt><dd class="{{ 'neg' if i.x.cash_flow is not none and i.x.cash_flow < 0 }}">{{ i.x.cash_flow|inr }}/mo</dd></div>{% endif %}
     </dl></div>
   </div>
   {% if i.type in ('plot', 'house') %}
   <div class="land"><strong>Check the land record before paying any token money</strong> on <a href="{{ banglarbhumi }}">{{ banglarbhumi }}</a> (Know Your Property, free, no login):
     <ul>{% for c in checklist %}<li>{{ c }}</li>{% endfor %}</ul></div>
   {% endif %}
-  <p class="meta">Listing: {% for u in i.urls %}<a href="{{ u }}">{{ u }}</a>{% if not loop.last %} · {% endif %}{% endfor %} · <a href="{{ i.maps }}">Open in Google Maps (google.com/maps)</a></p>
+  <p class="meta links">Listing: {% for u in i.urls %}<a href="{{ u }}">{{ u }}</a>{% if not loop.last %} · {% endif %}{% endfor %} · <a href="{{ i.maps }}">Open in Google Maps (google.com/maps)</a></p>
 </div>
 {% endfor %}
 
 <details id="rejected"><summary>Rejected ({{ rejected|length }})</summary>
-<table><tr><th>Listing</th><th>Area</th><th class="num">Price</th><th>Reason</th><th>Link</th></tr>
+<table class="tbl"><tr><th>Listing</th><th>Area</th><th class="num">Price</th><th>Reason</th><th>Link</th></tr>
 {% for i in rejected %}<tr><td>{{ i.title }}</td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td>{{ i.rejected }}</td><td>{% for u in i.urls %}<a href="{{ u }}">{{ u }}</a> {% endfor %}</td></tr>{% endfor %}
 </table></details>
 

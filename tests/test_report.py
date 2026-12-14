@@ -170,3 +170,14 @@ def test_min_score_cutoff_hides_low_scores(tmp_path):
     shown = [l for l in text.split("\n## ")[0].splitlines() if l.startswith("| ") and not l.startswith("| #") and "---" not in l]
     assert len(shown) == 2
     assert "3 listing(s) scored" in text and "below the cutoff" in text
+
+
+def test_kpi_tiles_summarise_the_run(run):
+    conn, rid, html, _ = run
+    kpis = html.split('id="kpis"')[1].split("</section>")[0]
+    shown = conn.execute("select count(*) from results where run_id=? and rejected_reason is null", (rid,)).fetchone()[0]
+    best = conn.execute("select max(total) from results where run_id=? and rejected_reason is null", (rid,)).fetchone()[0]
+    for label in ("Listings", "Best deal", "Best net yield", "Rejected"):
+        assert label in kpis, label
+    assert f'data-kpi="shown">{shown}<' in kpis
+    assert f'data-kpi="best">{best:.0f}<' in kpis
