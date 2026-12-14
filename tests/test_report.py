@@ -126,3 +126,9 @@ def test_budget_band_tables(run):
     assert "Big flat" not in sec40
     assert "## Up to ₹40 L" in md and "## ₹81 L–1.2 Cr" in md
     assert "Budgets: Up to ₹40 L · ₹41–80 L · ₹81 L–1.2 Cr" in html
+
+
+def test_tables_scroll_on_narrow_screens(run):
+    _, _, html, _ = run
+    m = re.search(r"@media \(max-width: ?760px\) \{([^}]*\})", html)
+    assert m and "overflow-x:auto" in m.group(1).replace(" ", "")
