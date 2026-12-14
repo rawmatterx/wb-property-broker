@@ -168,7 +168,19 @@ def test_builder_penalty(conn, cfg):
     assert base.total - score_listing(conn, cfg, listing(conn, "b1"), TODAY).total == pytest.approx(5)
 
 
+def test_score_all_caps_at_top_band(conn, cfg):
+    cfg.settings = {**cfg.settings, "budget_bands": [{"key": "a", "label": "A", "max": 4_000_000},
+                                                     {"key": "b", "label": "B", "max": 12_000_000}]}
+    cfg.settings.pop("budget", None)
+    add(conn, cfg, rec(url="mid", bhk=2, price="95 L", area=1300, possession="ready"),
+        rec(url="huge", bhk=3, price="1.5 Cr", area=1600, possession="ready"))
+    run_id = score_all(conn, cfg, TODAY, None)
+    ids = {r[0] for r in conn.execute("select listing_id from results where run_id=?", (run_id,))}
+    assert ids == {lid_of(conn, "mid")}
+
+
 def test_score_all_filters_budget_and_saves_run(conn, cfg):
+    cfg.settings = {k: v for k, v in cfg.settings.items() if k != "budget_bands"} | {"budget": 5_000_000}
     add(conn, cfg, rec(url="ok", bhk=2, price="40 L", area=850, possession="ready"),
         rec(url="pricey", bhk=2, price="80 L", area=1200, possession="ready"),
         rec(url="big", bhk=5, price="49 L", area=2000, possession="ready"),

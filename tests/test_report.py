@@ -17,7 +17,10 @@ TODAY = date(2026, 12, 14)
 @pytest.fixture
 def run(tmp_path):
     cfg = load_config(ROOT)
-    cfg.settings = {**cfg.settings, "budget": 5_000_000}
+    cfg.settings = {**cfg.settings, "budget_bands": [
+        {"key": "upto40", "label": "Up to ₹40 L", "max": 4_000_000},
+        {"key": "41to80", "label": "₹41–80 L", "max": 8_000_000},
+        {"key": "81to120", "label": "₹81 L–1.2 Cr", "max": 12_000_000}]}
     conn = connect(tmp_path / "pb.sqlite")
     recs = []
     for i in range(7):
@@ -34,6 +37,8 @@ def run(tmp_path):
     ]
     recs += [{"source": "nobroker", "url": f"https://x/r{i}", "type": "flat", "kind": "rent", "locality": "New Town",
               "bhk": 2, "price": 18_000 + 700 * i, "area": 800} for i in range(3)]
+    recs.append({"source": "99acres", "url": "https://x/big", "type": "flat", "kind": "sale", "locality": "New Town",
+                 "title": "Big flat", "bhk": 3, "price": "95 L", "area": 1400, "possession": "ready"})
     ingest_records(conn, recs, TODAY, cfg)
     rid = score_all(conn, cfg, TODAY, None, notes=["Offline run"], skipped_sites=["squareyards"])
     html, md = render_report(conn, cfg, rid, tmp_path / "out")
@@ -91,7 +96,8 @@ def test_footer(run):
 
 def test_summary_md(run):
     _, _, _, md = run
-    rows = [l for l in md.splitlines() if l.startswith("| ") and not l.startswith("| #") and "---" not in l]
+    overall = md.split("\n## ")[0]
+    rows = [l for l in overall.splitlines() if l.startswith("| ") and not l.startswith("| #") and "---" not in l]
     assert 1 <= len(rows) <= 10
     assert "Not financial advice" in md
 
@@ -106,3 +112,17 @@ def test_plot_only_run_renders(tmp_path):
     html, md = render_report(conn, cfg, rid, tmp_path / "out")
     text = html.read_text()
     assert 'id="table-plot"' in text and ">16<" in text
+
+
+def test_budget_band_tables(run):
+    _, _, html, md = run
+    for key in ("upto40", "41to80", "81to120"):
+        assert f'id="band-{key}"' in html
+    sec80 = html.split('id="band-41to80"')[1].split("</table>")[0]
+    assert "Flat 6" in sec80 and "Flat 0" not in sec80   # 42 L lands in the middle band
+    sec = html.split('id="band-81to120"')[1].split("</table>")[0]
+    assert "Big flat" in sec and "Flat 0" not in sec
+    sec40 = html.split('id="band-upto40"')[1].split("</table>")[0]
+    assert "Big flat" not in sec40
+    assert "## Up to ₹40 L" in md and "## ₹81 L–1.2 Cr" in md
+    assert "Budgets: Up to ₹40 L · ₹41–80 L · ₹81 L–1.2 Cr" in html

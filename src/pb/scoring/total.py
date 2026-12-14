@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from pb.config import Config
 from pb.costs import cash_flow, emi, total_cost
 from pb.geo import haversine_km
+from pb.bands import max_budget
 from pb.models import Listing, Result
 from pb.satellite import flood_shares, growth_percentiles
 from pb.scoring.commercial import commercial_location_score
@@ -192,7 +193,7 @@ def _eligible(conn, cfg: Config, today: date, localities: list[str] | None) -> l
     since = (today - timedelta(days=30)).isoformat()
     rows = conn.execute("select * from listings where kind='sale' and last_seen>=?", (since,)).fetchall()
     types = set(s.get("types", ["flat", "house", "plot", "commercial"]))
-    budget = s.get("budget")
+    budget = max_budget(s)
     lo, hi = s.get("bhk_range", [None, None])
     out = []
     for r in rows:

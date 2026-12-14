@@ -1,4 +1,7 @@
-budget: 5000000          # rupees, applies to every property type
+budget_bands:             # rupees; contiguous — each band starts just above the previous max
+  - {key: upto40,  label: "Up to ₹40 L",   max: 4000000}
+  - {key: 41to80,  label: "₹41–80 L",      max: 8000000}
+  - {key: 81to120, label: "₹81 L–1.2 Cr",  max: 12000000}
 bhk_range: [1, 3]        # flats and houses
 types: [flat, house, plot, commercial]
 page_caps:               # pages per locality per site per run

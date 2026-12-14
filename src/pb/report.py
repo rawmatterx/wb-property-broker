@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+
+from pb.bands import band_for, bands
 import sqlite3
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -94,6 +96,11 @@ def render_report(conn: sqlite3.Connection, cfg: Config, run_id: int, out_dir: P
     ok = [i for i in items if not i["rejected"]]
     rejected = [i for i in items if i["rejected"]]
     by_type = {t: [i for i in ok if i["type"] == t] for t in TYPE_ORDER}
+    band_tops = []
+    for b in bands(cfg.settings):
+        rows = [i for i in ok if band_for(i["price"], cfg.settings) == b.key]
+        if rows:
+            band_tops.append((b, rows[:5]))
     if watch_changes is None:
         try:
             from pb.watchlist import changes_for_report
@@ -103,7 +110,8 @@ def render_report(conn: sqlite3.Connection, cfg: Config, run_id: int, out_dir: P
     ctx = dict(run_id=run_id, run_date=run["started_on"], notes=meta.get("notes", []),
                skipped_sites=meta.get("skipped_sites", []), top=ok[:5], by_type=by_type,
                type_titles=TYPE_TITLES, cards=ok, rejected=rejected, banglarbhumi=BANGLARBHUMI,
-               checklist=LAND_CHECKLIST, budget=cfg.settings.get("budget"),
+               checklist=LAND_CHECKLIST, band_labels=[b.label for b in bands(cfg.settings)],
+               band_tops=band_tops,
                localities=sorted({i["locality"] for i in items}), watch_changes=watch_changes)
     out_dir.mkdir(parents=True, exist_ok=True)
     html = out_dir / "report.html"
@@ -113,15 +121,22 @@ def render_report(conn: sqlite3.Connection, cfg: Config, run_id: int, out_dir: P
     return html, md
 
 
+def _md_row(n: int, i: dict) -> str:
+    link = i["urls"][0] if i["urls"] else ""
+    title = (i["title"] or "").replace("|", "/")
+    return (f"| {n} | {i['grade']} | {i['total']:.0f} | {i['type']} | {title} | {i['locality']} | "
+            f"{inr(i['price'])} | {pct(i['x'].get('net_yield'))} | {link} |")
+
+
 def _summary_md(ctx: dict) -> str:
     lines = [f"# Property deals — {ctx['run_date']}", "",
              "| # | Grade | Score | Type | Title | Area | Price | Net yield | Link |",
              "|---|---|---|---|---|---|---|---|---|"]
     for n, i in enumerate(ctx["cards"][:10], 1):
-        link = i["urls"][0] if i["urls"] else ""
-        title = (i["title"] or "").replace("|", "/")
-        lines.append(f"| {n} | {i['grade']} | {i['total']:.0f} | {i['type']} | {title} | {i['locality']} | "
-                     f"{inr(i['price'])} | {pct(i['x'].get('net_yield'))} | {link} |")
+        lines.append(_md_row(n, i))
+    for b, rows in ctx["band_tops"]:
+        lines += ["", f"## {b.label}", "", lines[2], lines[3]]
+        lines += [_md_row(n, i) for n, i in enumerate(rows, 1)]
     lines += ["", f"{len(ctx['rejected'])} listing(s) rejected — see the full report.",
               "", "Price-rise scores are an early estimate. Not financial advice.", ""]
     return "\n".join(lines)

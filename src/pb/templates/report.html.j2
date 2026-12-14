@@ -34,7 +34,7 @@
 </head>
 <body><main>
 <h1>Property deals — Kolkata &amp; suburbs</h1>
-<p class="sub">Run {{ run_id }} · {{ run_date }} · budget {{ budget|inr }} · {{ cards|length }} graded, {{ rejected|length }} rejected · areas: {{ localities|join(", ") }}</p>
+<p class="sub">Run {{ run_id }} · {{ run_date }} · Budgets: {{ band_labels|join(' · ') }} · {{ cards|length }} graded, {{ rejected|length }} rejected · areas: {{ localities|join(", ") }}</p>
 {% if notes %}<div class="notes"><strong>Notes for this run:</strong><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul></div>{% endif %}
 
 {% if watch_changes %}
@@ -48,6 +48,13 @@
 <table id="top-picks"><tr><th>Grade</th><th class="num">Score</th><th>Type</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">Net yield</th></tr>
 {% for i in top %}<tr data-score="{{ '%.1f'|format(i.total) }}"><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td class="num">{{ '%.0f'|format(i.total) }}</td><td>{{ i.type }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ i.x.net_yield|pct }}</td></tr>{% endfor %}
 </table>
+
+{% for b, rows in band_tops %}
+<h2>Best in {{ b.label }}</h2>
+<table id="band-{{ b.key }}"><tr><th>Grade</th><th class="num">Score</th><th>Type</th><th>Listing</th><th>Area</th><th class="num">Price</th><th class="num">Net yield</th></tr>
+{% for i in rows %}<tr><td><span class="g g{{ i.grade }}">{{ i.grade }}</span></td><td class="num">{{ '%.0f'|format(i.total) }}</td><td>{{ i.type }}</td><td><a href="#l{{ i.id }}">{{ i.title }}</a></td><td>{{ i.locality }}</td><td class="num">{{ i.price|inr }}</td><td class="num">{{ i.x.net_yield|pct }}</td></tr>{% endfor %}
+</table>
+{% endfor %}
 
 {% for t, rows in by_type.items() if rows %}
 <h2>{{ type_titles[t] }}</h2>
