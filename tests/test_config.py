@@ -33,3 +33,16 @@ def test_missing_optional_yaml_is_empty(tmp_path):
     (tmp_path / "config" / "areas.yaml").write_text("areas: []\n")
     cfg = load_config(tmp_path)
     assert cfg.transit == {} and cfg.costs == {}
+
+
+def test_ring_sublocalities_map_to_areas():
+    from pb.ingest import map_locality
+    cfg = load_config(ROOT)
+    cases = {
+        "Kolkata Airport Quarters": "Dum Dum", "Purba Sinthi": "Dum Dum", "Sinthee": "Dum Dum",
+        "Italgacha": "Dum Dum", "Dum Dum Park": "Dum Dum",
+        "Rahara": "Sodepur / Khardah", "Ariadaha": "Baranagar / Dakshineswar",
+        "Titagarh": "Barrackpore",
+    }
+    for raw, area in cases.items():
+        assert map_locality(cfg, raw, None) == area, raw

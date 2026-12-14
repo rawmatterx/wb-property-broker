@@ -85,3 +85,30 @@ def test_missing_key_skips_cleanly(conn, cfg):
     s = enrich_all(conn, cfg, None)
     assert s.skipped == 1 and s.done == 0
     assert s.message == "GOOGLE_MAPS_API_KEY not set — transit scores skipped"
+
+
+@responses.activate
+def test_geocode_far_from_area_falls_back_to_area_centre(conn, cfg):
+    # "Barrackpore, Kolkata" resolves to the Kolkata city centre, ~20 km from Barrackpore
+    responses.get(GEOCODE_URL, json={"status": "OK", "results": [
+        {"geometry": {"location": {"lat": 22.5743545, "lng": 88.3628734}}}]})
+    responses.add_callback(responses.POST, ROUTES_URL, callback=_route_cb)
+    responses.post(PLACES_URL, json={})
+    c = MapsClient("k", conn)
+    lst = Listing(type="flat", kind="sale", locality="Barrackpore", title="Flat")
+    e = enrich_listing(c, cfg, lst)
+    area = cfg.area("Barrackpore")
+    assert e["approx_location"] is True
+    assert (e["lat"], e["lng"]) == (area.lat, area.lng)
+
+
+@responses.activate
+def test_stored_point_far_from_area_is_replaced(conn, cfg):
+    # a bad geocode written back to the listing must not be trusted on the next run
+    responses.add_callback(responses.POST, ROUTES_URL, callback=_route_cb)
+    responses.post(PLACES_URL, json={})
+    c = MapsClient("k", conn)
+    lst = Listing(type="flat", kind="sale", locality="Barrackpore", lat=22.5743545, lng=88.3628734)
+    e = enrich_listing(c, cfg, lst)
+    assert e["approx_location"] is True
+    assert (e["lat"], e["lng"]) == (cfg.area("Barrackpore").lat, cfg.area("Barrackpore").lng)

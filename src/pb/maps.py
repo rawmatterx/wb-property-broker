@@ -13,6 +13,7 @@ from pb.config import Config
 from pb.geo import haversine_km
 from pb.models import Listing
 
+MAX_GEOCODE_OFFSET_KM = 6.0  # a geocode further than this from its area centre is treated as a miss
 GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json"
 ROUTES_URL = "https://routes.googleapis.com/directions/v2:computeRoutes"
 PLACES_URL = "https://places.googleapis.com/v1/places:searchNearby"
@@ -123,6 +124,8 @@ def enrich_listing(client: MapsClient, cfg: Config, lst: Listing) -> dict:
                                   "Kolkata, West Bengal") if x)
         here = client.geocode(q)
     area = cfg.area(lst.locality)
+    if here is not None and area and haversine_km(*here, area.lat, area.lng) > MAX_GEOCODE_OFFSET_KM:
+        here = None  # a point this far off is a geocoder fallback (often the Kolkata city centre)
     if here is None and area:
         here, approx = (area.lat, area.lng), True
     if here is None:

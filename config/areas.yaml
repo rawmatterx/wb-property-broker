@@ -14,7 +14,7 @@ areas:
     lat: 22.6220
     lng: 88.3930
     radius_km: 1.5
-    aliases: [Dum Dum, Dumdum, Dum Dum Cantonment, Nagerbazar, South Dum Dum]
+    aliases: [Dum Dum, Dumdum, Dum Dum Cantonment, Nagerbazar, Nager Bazar, South Dum Dum, Airport Quarters, Sinthi, Sinthee, Italgacha]
   - name: Madhyamgram / Barasat
     lat: 22.6950
     lng: 88.4600
@@ -34,7 +34,7 @@ areas:
     lat: 22.6410
     lng: 88.3700
     radius_km: 1.5
-    aliases: [Baranagar, Dakshineswar, Noapara, Alambazar, Bonhooghly]
+    aliases: [Baranagar, Dakshineswar, Noapara, Alambazar, Bonhooghly, Ariadaha]
   - name: Belgharia / Dunlop
     lat: 22.6560
     lng: 88.3840
@@ -44,7 +44,7 @@ areas:
     lat: 22.7000
     lng: 88.3820
     radius_km: 1.5
-    aliases: [Sodepur, Panihati, Khardah, Khardaha, Sukchar]
+    aliases: [Sodepur, Panihati, Khardah, Khardaha, Sukchar, Rahara]
   - name: Barrackpore
     lat: 22.7600
     lng: 88.3700
