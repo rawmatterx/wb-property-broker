@@ -112,3 +112,17 @@ def test_stored_point_far_from_area_is_replaced(conn, cfg):
     e = enrich_listing(c, cfg, lst)
     assert e["approx_location"] is True
     assert (e["lat"], e["lng"]) == (cfg.area("Barrackpore").lat, cfg.area("Barrackpore").lng)
+
+
+@responses.activate
+def test_denied_key_is_a_failure_not_cached(conn, cfg):
+    responses.get(GEOCODE_URL, json={"status": "REQUEST_DENIED", "error_message": "billing"})
+    responses.post(ROUTES_URL, status=403, json={"error": {"status": "PERMISSION_DENIED"}})
+    responses.post(PLACES_URL, status=403, json={"error": {"status": "PERMISSION_DENIED"}})
+    ingest_records(conn, [{"source": "x", "url": "https://x/1", "type": "flat", "kind": "sale",
+                           "locality": "Dum Dum", "price": "30 L", "area": "800"}], date.today(), cfg)
+    s = enrich_all(conn, cfg, MapsClient("k", conn))
+    assert s.done == 0 and s.failed == 1
+    assert "denied" in s.message.lower()
+    assert conn.execute("select count(*) from enrichment").fetchone()[0] == 0
+    assert conn.execute("select count(*) from geo_cache").fetchone()[0] == 0

@@ -21,6 +21,23 @@ PLACES_URL = "https://places.googleapis.com/v1/places:searchNearby"
 BUS_TYPES = ["bus_stop", "bus_station"]
 COMMERCIAL_TYPES = ["store", "bank", "restaurant", "cafe", "pharmacy", "supermarket"]
 MISSING_KEY_MSG = "GOOGLE_MAPS_API_KEY not set — transit scores skipped"
+DENIED_MSG = ("Google Maps refused the requests ({}) — check billing and that the Geocoding, "
+              "Routes and Places APIs are enabled; transit scores skipped for those listings.")
+
+
+class MapsDenied(requests.RequestException):
+    """Google answered but refused (bad key, billing off, quota). Never cached."""
+
+
+def _check(r) -> dict:
+    try:
+        data = r.json()
+    except ValueError:
+        data = {}
+    if r.status_code >= 400 or "error" in data:
+        err = data.get("error") or {}
+        raise MapsDenied(err.get("status") or f"HTTP {r.status_code}")
+    return data
 
 
 class MapsClient:
@@ -49,7 +66,9 @@ class MapsClient:
         self.calls += 1
         r = requests.get(GEOCODE_URL, params={"address": query, "key": self._key,
                                               "region": "in"}, timeout=self.timeout)
-        data = r.json()
+        data = _check(r)
+        if data.get("status") not in ("OK", "ZERO_RESULTS"):
+            raise MapsDenied(data.get("status") or "unknown status")
         out = None
         if data.get("status") == "OK" and data.get("results"):
             loc = data["results"][0]["geometry"]["location"]
@@ -72,7 +91,7 @@ class MapsClient:
                           headers={"X-Goog-Api-Key": self._key,
                                    "X-Goog-FieldMask": "routes.distanceMeters"},
                           timeout=self.timeout)
-        routes = r.json().get("routes") or []
+        routes = _check(r).get("routes") or []
         km = round(routes[0]["distanceMeters"] / 1000, 2) if routes else None
         self._store(key, {"km": km})
         return km
@@ -89,7 +108,7 @@ class MapsClient:
                                                "radius": float(radius_m)}}},
             headers={"X-Goog-Api-Key": self._key, "X-Goog-FieldMask": "places.id"},
             timeout=self.timeout)
-        n = len(r.json().get("places") or [])
+        n = len(_check(r).get("places") or [])
         self._store(key, {"n": n})
         return n
 
@@ -161,6 +180,10 @@ def enrich_all(conn: sqlite3.Connection, cfg: Config, client: MapsClient | None)
         lst = Listing.from_row(r)
         try:
             e = enrich_listing(client, cfg, lst)
+        except MapsDenied as exc:  # refused: nothing cached, so the next run retries
+            s.failed += 1
+            s.message = DENIED_MSG.format(exc)
+            continue
         except requests.RequestException as exc:  # network trouble: try again next run
             s.failed += 1
             s.message = f"Some Google Maps lookups failed ({type(exc).__name__}); retried next run."

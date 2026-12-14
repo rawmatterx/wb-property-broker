@@ -57,6 +57,11 @@ def _to_int(v):
     return int(m.group()) if m else None
 
 
+def _to_float(v):
+    m = re.search(r"-?\d+(\.\d+)?", str(v)) if v not in (None, "") else None
+    return float(m.group()) if m else None
+
+
 def normalise(rec: dict, cfg: Config) -> tuple[Listing | None, str | None]:
     """Turn one extracted record into a Listing. Returns (listing, invalid_reason)."""
     t = str(rec.get("type", "")).lower().strip()
@@ -73,8 +78,7 @@ def normalise(rec: dict, cfg: Config) -> tuple[Listing | None, str | None]:
         setattr(lst, f, parse_price(rec.get(f)))
     for f in _BOOL_FIELDS:
         setattr(lst, f, _to_bool(rec.get(f)))
-    if rec.get("road_width_ft") not in (None, ""):
-        lst.road_width_ft = float(re.search(r"\d+(\.\d+)?", str(rec["road_width_ft"])).group())
+    lst.road_width_ft = _to_float(rec.get("road_width_ft"))
     if lst.land_type:
         lst.land_type = lst.land_type.lower()
     if lst.possession:
@@ -88,8 +92,7 @@ def normalise(rec: dict, cfg: Config) -> tuple[Listing | None, str | None]:
         area = land
     lst.area_sqft, lst.land_area_sqft = area, land
     for f in ("lat", "lng"):
-        if rec.get(f) not in (None, ""):
-            setattr(lst, f, float(rec[f]))
+        setattr(lst, f, _to_float(rec.get(f)))
     reason = None if (lst.price and lst.area_sqft) else "missing price/area"
     return lst, reason
 
@@ -100,17 +103,24 @@ def _within(a, b, pct) -> bool:
     return abs(a - b) <= pct * max(a, b)
 
 
-def _find_duplicate(conn: sqlite3.Connection, lst: Listing) -> int | None:
-    if not lst.price or not lst.area_sqft:
+def _find_duplicate(conn: sqlite3.Connection, lst: Listing, source: str) -> int | None:
+    """The same sale listing seen on another site. Never merges rents (each is a comparable)
+    or two listings from one site (they are separate units). A missing project or BHK on
+    either side counts as a match."""
+    if not lst.price or not lst.area_sqft or lst.kind != "sale":
         return None
+    pk = project_key(lst.project) or ""
     rows = conn.execute(
-        "select id, area_sqft, price, bhk from listings where type=? and kind=? and locality=? "
-        "and coalesce(project_key,'')=? and invalid_reason is null",
-        (lst.type, lst.kind, lst.locality, project_key(lst.project)),
-    ).fetchall()
+        "select id, area_sqft, price, bhk, coalesce(project_key,'') pk from listings "
+        "where type=? and kind=? and locality=? and invalid_reason is null",
+        (lst.type, lst.kind, lst.locality)).fetchall()
     for r in rows:
-        if r["bhk"] == lst.bhk and _within(r["area_sqft"], lst.area_sqft, 0.05) \
-                and _within(r["price"], lst.price, 0.03):
+        if conn.execute("select 1 from listing_urls where listing_id=? and source=?",
+                        (r["id"], source)).fetchone():
+            continue
+        if (r["pk"] == pk or not r["pk"] or not pk) \
+                and (r["bhk"] == lst.bhk or r["bhk"] is None or lst.bhk is None) \
+                and _within(r["area_sqft"], lst.area_sqft, 0.05) and _within(r["price"], lst.price, 0.03):
             return r["id"]
     return None
 
@@ -138,14 +148,17 @@ def ingest_records(conn: sqlite3.Connection, records: list[dict], today: date, c
         known = conn.execute("select listing_id from listing_urls where url=?", (url,)).fetchone() if url else None
         if known:
             lid = known[0]
-            old = conn.execute("select price from listings where id=?", (lid,)).fetchone()
+            old = conn.execute("select price, invalid_reason from listings where id=?", (lid,)).fetchone()
             conn.execute("update listings set last_seen=? where id=?", (day, lid))
+            if old and old["invalid_reason"] and reason is None:  # e.g. "Price on request" now priced
+                conn.execute("update listings set area_sqft=?, land_area_sqft=?, invalid_reason=null "
+                             "where id=?", (lst.area_sqft, lst.land_area_sqft, lid))
             if lst.price and old and old["price"] != lst.price:
                 conn.execute("update listings set price=? where id=?", (lst.price, lid))
                 conn.execute("insert into price_history values (?,?,?)", (lid, day, lst.price))
             s.updated += 1
             continue
-        dup = _find_duplicate(conn, lst) if reason is None else None
+        dup = _find_duplicate(conn, lst, source) if reason is None else None
         if dup:
             conn.execute("update listings set last_seen=? where id=?", (day, dup))
             conn.execute("insert or ignore into listing_urls values (?,?,?)", (dup, source, url))
