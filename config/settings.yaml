@@ -1,0 +1,13 @@
+budget: 5000000          # rupees, applies to every property type
+bhk_range: [1, 3]        # flats and houses
+types: [flat, house, plot, commercial]
+page_caps:               # pages per locality per site per run
+  sale: 5
+  rent: 3
+loan:                    # Claude's default; change freely
+  annual_rate: 0.0875
+  down_payment: 0.20
+  years: 20
+property_tax_pct_of_annual_rent: 0.05
+satellite_refresh_days: 90
+rent_comp_days: 120

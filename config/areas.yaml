@@ -1,0 +1,52 @@
+# Launch areas: centre point + radius (km). Aliases help match locality names in listings.
+areas:
+  - name: New Town / Rajarhat
+    lat: 22.5810
+    lng: 88.4600
+    radius_km: 1.5
+    aliases: [New Town, Newtown, Rajarhat, Action Area 1, Action Area 2, Action Area 3, Rajarhat New Town]
+  - name: Kaikhali / VIP Road
+    lat: 22.6320
+    lng: 88.4280
+    radius_km: 1.5
+    aliases: [Kaikhali, VIP Road, Baguiati, Teghoria, Chinar Park]
+  - name: Dum Dum
+    lat: 22.6220
+    lng: 88.3930
+    radius_km: 1.5
+    aliases: [Dum Dum, Dumdum, Dum Dum Cantonment, Nagerbazar, South Dum Dum]
+  - name: Madhyamgram / Barasat
+    lat: 22.6950
+    lng: 88.4600
+    radius_km: 1.5
+    aliases: [Madhyamgram, Barasat, Birati]
+  - name: Behala / Joka
+    lat: 22.4850
+    lng: 88.3100
+    radius_km: 1.5
+    aliases: [Behala, Joka, Thakurpukur, Sakher Bazar, Taratala, Behala Chowrasta]
+  - name: Garia / Narendrapur / Sonarpur
+    lat: 22.4630
+    lng: 88.3950
+    radius_km: 1.5
+    aliases: [Garia, Narendrapur, Sonarpur, Kamalgazi, Kavi Nazrul, Patuli]
+  - name: Baranagar / Dakshineswar
+    lat: 22.6410
+    lng: 88.3700
+    radius_km: 1.5
+    aliases: [Baranagar, Dakshineswar, Belgharia, Noapara]
+  - name: Howrah / Shibpur
+    lat: 22.5730
+    lng: 88.3250
+    radius_km: 1.5
+    aliases: [Howrah, Shibpur, Santragachi, Kadamtala, Howrah Maidan]
+  - name: Uttarpara / Konnagar
+    lat: 22.6650
+    lng: 88.3450
+    radius_km: 1.5
+    aliases: [Uttarpara, Konnagar, Hindmotor, Bally]
+  - name: Rajpur
+    lat: 22.4300
+    lng: 88.4250
+    radius_km: 1.5
+    aliases: [Rajpur, Rajpur Sonarpur, Harinavi, Subhashgram]

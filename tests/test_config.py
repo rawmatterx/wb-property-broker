@@ -1,0 +1,34 @@
+from pathlib import Path
+
+from pb.config import load_config
+
+ROOT = Path(__file__).resolve().parents[1]
+
+LAUNCH_AREAS = {
+    "New Town / Rajarhat", "Kaikhali / VIP Road", "Dum Dum", "Madhyamgram / Barasat",
+    "Behala / Joka", "Garia / Narendrapur / Sonarpur", "Baranagar / Dakshineswar",
+    "Howrah / Shibpur", "Uttarpara / Konnagar", "Rajpur",
+}
+
+
+def test_areas_loaded():
+    cfg = load_config(ROOT)
+    names = {a.name for a in cfg.areas}
+    assert names == LAUNCH_AREAS
+    for a in cfg.areas:
+        assert 22.3 <= a.lat <= 22.9, a
+        assert 88.1 <= a.lng <= 88.6, a
+        assert a.radius_km == 1.5
+
+
+def test_settings_defaults():
+    cfg = load_config(ROOT)
+    assert cfg.settings["budget"] == 5_000_000
+    assert cfg.settings["page_caps"] == {"sale": 5, "rent": 3}
+
+
+def test_missing_optional_yaml_is_empty(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "areas.yaml").write_text("areas: []\n")
+    cfg = load_config(tmp_path)
+    assert cfg.transit == {} and cfg.costs == {}
