@@ -1,0 +1,8 @@
+# PLACEHOLDER values — verified and sourced in Task 9.
+stamp_duty_slabs:
+  - {upto: 10000000, rate: 0.06}
+  - {upto: null, rate: 0.07}
+registration_pct: 0.01
+gst: {affordable: 0.01, residential: 0.05, commercial: 0.12}
+affordable: {max_price: 4500000, max_carpet_sqft: 645}
+broker_pct: 0.01
