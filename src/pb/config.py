@@ -25,6 +25,7 @@ class Config:
     market_value: dict
     costs: dict
     waterlogging: dict
+    builders: dict = field(default_factory=dict)
 
     def area(self, name: str) -> Area | None:
         key = name.strip().lower()
@@ -53,4 +54,5 @@ def load_config(root: Path) -> Config:
         market_value=_load(c / "market_value.yaml"),
         costs=_load(c / "costs.yaml"),
         waterlogging=_load(c / "waterlogging.yaml"),
+        builders=_load(c / "builders.yaml"),
     )
