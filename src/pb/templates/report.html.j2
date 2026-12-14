@@ -35,7 +35,7 @@
 </head>
 <body><main>
 <h1>Property deals — Kolkata &amp; suburbs</h1>
-<p class="sub">Run {{ run_id }} · {{ run_date }} · Budgets: {{ band_labels|join(' · ') }} · {{ cards|length }} graded, {{ rejected|length }} rejected · areas: {{ localities|join(", ") }}</p>
+<p class="sub">Run {{ run_id }} · {{ run_date }} · Budgets: {{ band_labels|join(' · ') }} · {{ cards|length }} above {{ cutoff|round|int }}{% if below_cutoff %} ({{ below_cutoff }} hidden below the cutoff){% endif %}, {{ rejected|length }} rejected · areas: {{ localities|join(", ") }}</p>
 {% if notes %}<div class="notes"><strong>Notes for this run:</strong><ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul></div>{% endif %}
 
 {% if watch_changes %}

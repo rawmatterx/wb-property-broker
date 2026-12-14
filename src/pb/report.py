@@ -93,7 +93,10 @@ def render_report(conn: sqlite3.Connection, cfg: Config, run_id: int, out_dir: P
     run = conn.execute("select started_on, notes_json from runs where id=?", (run_id,)).fetchone()
     meta = json.loads(run["notes_json"] or "{}")
     items = _load(conn, cfg, run_id)
-    ok = [i for i in items if not i["rejected"]]
+    cutoff = float(cfg.settings.get("min_score", 0) or 0)
+    graded = [i for i in items if not i["rejected"]]
+    ok = [i for i in graded if i["total"] > cutoff]  # only scores above the cutoff are shown
+    below = len(graded) - len(ok)
     rejected = [i for i in items if i["rejected"]]
     by_type = {t: [i for i in ok if i["type"] == t] for t in TYPE_ORDER}
     band_tops = []
@@ -111,7 +114,7 @@ def render_report(conn: sqlite3.Connection, cfg: Config, run_id: int, out_dir: P
                skipped_sites=meta.get("skipped_sites", []), top=ok[:5], by_type=by_type,
                type_titles=TYPE_TITLES, cards=ok, rejected=rejected, banglarbhumi=BANGLARBHUMI,
                checklist=LAND_CHECKLIST, band_labels=[b.label for b in bands(cfg.settings)],
-               band_tops=band_tops,
+               band_tops=band_tops, cutoff=cutoff, below_cutoff=below,
                localities=sorted({i["locality"] for i in items}), watch_changes=watch_changes)
     out_dir.mkdir(parents=True, exist_ok=True)
     html = out_dir / "report.html"
@@ -141,6 +144,9 @@ def _summary_md(ctx: dict) -> str:
         lines += ["", "**Notes:**"] + [f"- {n}" for n in ctx["notes"]]
         if ctx["skipped_sites"]:
             lines.append(f"- Sites skipped this run: {', '.join(ctx['skipped_sites'])}")
+    if ctx["below_cutoff"]:
+        lines += ["", f"{ctx['below_cutoff']} listing(s) scored {ctx['cutoff']:.0f} or less and are hidden "
+                      "(below the cutoff; change min_score in settings.yaml)."]
     lines += ["", f"{len(ctx['rejected'])} listing(s) rejected — see the full report.",
               "", "Price-rise scores are an early estimate. Not financial advice.", ""]
     return "\n".join(lines)

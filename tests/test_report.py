@@ -17,7 +17,7 @@ TODAY = date(2026, 12, 14)
 @pytest.fixture
 def run(tmp_path):
     cfg = load_config(ROOT)
-    cfg.settings = {**cfg.settings, "budget_bands": [
+    cfg.settings = {**cfg.settings, "min_score": 0, "budget_bands": [
         {"key": "upto40", "label": "Up to ₹40 L", "max": 4_000_000},
         {"key": "41to80", "label": "₹41–80 L", "max": 8_000_000},
         {"key": "81to120", "label": "₹81 L–1.2 Cr", "max": 12_000_000}]}
@@ -108,6 +108,7 @@ def test_plot_only_run_renders(tmp_path):
     ingest_records(conn, [{"source": "h", "url": "https://x/p", "type": "plot", "kind": "sale",
                            "locality": "Rajpur", "price": "24 L", "area": 3, "area_unit": "katha",
                            "road_width_ft": 16, "land_type": "bastu"}], TODAY, cfg)
+    cfg.settings = {**cfg.settings, "min_score": 0}  # layout test: show the plot whatever it scores
     rid = score_all(conn, cfg, TODAY, None)
     html, md = render_report(conn, cfg, rid, tmp_path / "out")
     text = html.read_text()
@@ -152,3 +153,20 @@ def test_cli_prints_why_enrich_and_satellite_did_nothing(tmp_path, monkeypatch):
     r = CliRunner()
     assert "GOOGLE_MAPS_API_KEY not set" in r.invoke(cli.app, ["enrich"]).output
     assert "Earth Engine" in r.invoke(cli.app, ["satellite"]).output
+
+
+def test_min_score_cutoff_hides_low_scores(tmp_path):
+    cfg = load_config(ROOT)
+    conn = connect(tmp_path / "pb.sqlite")
+    recs = [{"source": "s", "url": f"https://x/f{i}", "type": "flat", "kind": "sale", "locality": "New Town",
+             "title": f"Flat {i}", "bhk": 2, "price": 3_000_000 + i * 200_000, "area": 800, "possession": "ready"}
+            for i in range(5)]
+    ingest_records(conn, recs, TODAY, cfg)
+    rid = score_all(conn, cfg, TODAY, None)
+    totals = [r[0] for r in conn.execute("select total from results where run_id=? and rejected_reason is null", (rid,))]
+    cfg.settings = {**cfg.settings, "min_score": sorted(totals)[2]}  # cut off the bottom three
+    html, md = render_report(conn, cfg, rid, tmp_path / "out")
+    text = md.read_text()
+    shown = [l for l in text.split("\n## ")[0].splitlines() if l.startswith("| ") and not l.startswith("| #") and "---" not in l]
+    assert len(shown) == 2
+    assert "3 listing(s) scored" in text and "below the cutoff" in text
