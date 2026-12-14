@@ -1,6 +1,6 @@
-# Listing sites (checked 2026-12-14 in the built-in browser)
+# Listing sites (checked 2026-12-14)
 
-Use the built-in browser unless noted. `<loc>` is the area's slug (e.g. `new-town`, `rajarhat`, `behala`, `dum-dum`).
+Use Claude in Chrome (the user's Chrome; it may already be signed in to some sites — never use those sign-ins to contact owners or post anything). `<loc>` is the area's slug (e.g. `new-town`, `rajarhat`, `behala`, `dum-dum`).
 Always copy: url, title, price, area (+unit), bhk, floor, possession, project, builder, rera_no, locality.
 Plots/houses also: road_width_ft, land_type (only if stated), corner, approved_layout. Shops: frontage, pre_leased_rent.
 
@@ -19,7 +19,7 @@ Plots/houses also: road_width_ft, land_type (only if stated), corner, approved_l
 
 ## Square Yards — works
 - Sale: `https://www.squareyards.com/sale/property-for-sale-in-<loc>-kolkata`. Pages: `?page=2`.
-- Prices show as "₹ 70 L" / "₹ 1.86 Cr". Many results are above ₹1.2 Cr; keep only those within the top band.
+- Prices show as "₹ 70 L" / "₹ 1.86 Cr". Many results are above ₹1 Cr; keep only those within the top band.
 
 ## NoBroker — search box needed
 - Direct URLs do not resolve the locality (`/property/rent/kolkata/New%20Town` shows no results).
@@ -27,5 +27,5 @@ Plots/houses also: road_width_ft, land_type (only if stated), corner, approved_l
 - Best source of owner rents. Shows "Log in" prompts for contact details — ignore them; never log in.
 
 ## MagicBricks — Claude in Chrome only
-- The built-in browser is not allowed to open magicbricks.com. Use it only via Claude in Chrome, with the user's OK; otherwise add `magicbricks` to `--skipped-sites`.
+- The built-in browser cannot open magicbricks.com; Claude in Chrome can (the user asked to use Chrome, 2026-12-14). If Chrome is not connected, add `magicbricks` to `--skipped-sites`.
 - Search from the home page: Buy, Kolkata, locality, budget; pages via the "Next" link.

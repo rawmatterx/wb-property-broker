@@ -23,7 +23,7 @@ def test_areas_loaded():
 
 def test_settings_defaults():
     cfg = load_config(ROOT)
-    assert [b["max"] for b in cfg.settings["budget_bands"]] == [4_000_000, 8_000_000, 12_000_000]
+    assert [b["max"] for b in cfg.settings["budget_bands"]] == [5_000_000, 7_500_000, 10_000_000]
     assert cfg.settings["page_caps"] == {"sale": 5, "rent": 3}
 
 

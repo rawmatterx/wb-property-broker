@@ -11,10 +11,11 @@ The toolkit does all scoring. Your job is to read listing pages, write what they
 ## Run
 
 1. **Confirm once** (one short message; if the user says "go", use the defaults):
-   - Budgets — three bands, each reported separately: up to ₹40 L, ₹41–80 L, ₹81 L–1.2 Cr (`config/settings.yaml` → `budget_bands`).
+   - Budgets — three bands, each reported separately: up to ₹50 L, ₹50–75 L, ₹75 L–1 Cr (`config/settings.yaml` → `budget_bands`).
    - Areas — the 10 in `config/areas.yaml`, or the ones the user names.
    - Types — flat, house, plot, commercial; flats/houses 1–3 BHK.
-2. **Browse** each site in `sites.md`, sale pages first, then rent pages (rents drive the yield).
+2. **Browse** with Claude in Chrome (`mcp__claude-in-chrome__*` tools; load them in one ToolSearch, call `tabs_context_mcp`, work in a new tab, close it at the end). If Chrome is not connected, fall back to the built-in browser and skip MagicBricks.
+   Browse each site in `sites.md`, sale pages first, then rent pages (rents drive the yield).
    - At most 5 sale + 3 rent pages per area per site. Pause a few seconds between pages.
    - Write one JSON file per site: `data/inbox/YYYY-MM-DD-<site>.json`, an array matching `extraction-schema.json`.
      Copy values as shown ("45 L", "3 katha", "₹18,500"). Leave out what the page does not show. Never guess.
