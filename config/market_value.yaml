@@ -1,0 +1,90 @@
+as_of: '2026-12-14'
+notes: 'Government market value (circle rate), ₹ per sq ft. The official figure is per property from the wbregistration.gov.in
+  calculator; these are aggregator locality figures and disagree with each other, so all are confidence: low. Behala
+  is the midpoint of a ₹2,001–3,644 range. psf: null means no figure found — the market-value part of the price-rise
+  score is then neutral (50).'
+sources:
+- https://wbregistration.gov.in/
+- https://www.squareyards.com/blog/circle-rate-in-kolkata-crc
+- https://www.hexahome.in/circle-rate-in-dum-dum-kolkata-hmcrr/
+- https://www.hexahome.in/circle-rate-in-howrah-kolkata-hmcrr/
+New Town / Rajarhat:
+  flat:
+    psf: 4800
+    confidence: low
+  house:
+    psf: 4800
+    confidence: low
+  plot: &id001
+    psf: null
+    confidence: none
+  commercial: *id001
+Kaikhali / VIP Road:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Dum Dum:
+  flat:
+    psf: 4647
+    confidence: low
+  house:
+    psf: 4647
+    confidence: low
+  plot:
+    psf: 4461
+    confidence: low
+  commercial:
+    psf: 5762
+    confidence: low
+Madhyamgram / Barasat:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Behala / Joka:
+  flat:
+    psf: 2800
+    confidence: low
+  house:
+    psf: 2800
+    confidence: low
+  plot: *id001
+  commercial: *id001
+Garia / Narendrapur / Sonarpur:
+  flat:
+    psf: 5111
+    confidence: low
+  house:
+    psf: 5111
+    confidence: low
+  plot: *id001
+  commercial: *id001
+Baranagar / Dakshineswar:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Howrah / Shibpur:
+  flat:
+    psf: 4275
+    confidence: low
+  house:
+    psf: 4275
+    confidence: low
+  plot:
+    psf: 4275
+    confidence: low
+  commercial:
+    psf: 5762
+    confidence: low
+Uttarpara / Konnagar:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Rajpur:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001

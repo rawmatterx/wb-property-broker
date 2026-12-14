@@ -1,0 +1,7 @@
+as_of: "2026-12-14"
+notes: >
+  Builders with lapsed, revoked or long-delayed WBRERA projects get −5. Add an entry only with a WBRERA order or
+  project page as its source: {name, reason, source}. Empty until checked against WBRERA during a run.
+sources:
+  - https://rera.wb.gov.in/
+flagged: []

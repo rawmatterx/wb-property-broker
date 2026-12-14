@@ -1,0 +1,8 @@
+as_of: "2026-12-14"
+notes: >
+  Road and flyover projects within 2 km add +25 to the infrastructure part of the price-rise score.
+  Under-construction metro stations live in transit.yaml. No road projects listed yet: add entries as
+  {name, lat, lng, status, source} when a sourced project with a known location is found during a run.
+sources:
+  - https://www.projectstoday.com/News/Kolkata-Metro-expansion-set-to-accelerate-in-2026-as-key-projects-nears-completion
+projects: []
