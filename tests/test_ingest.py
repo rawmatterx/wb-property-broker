@@ -113,3 +113,18 @@ def test_malformed_fields_do_not_crash_the_file(conn, cfg):
     s = _ingest(conn, cfg, [_rec(road_width_ft="Not mentioned", lat="NA"), _rec(url="https://a/2", area="1200")])
     assert s.added == 2
     assert tuple(conn.execute("select road_width_ft, lat from listings where id=1").fetchone()) == (None, None)
+
+
+def test_unknown_road_name_placed_by_coordinates(conn, cfg):
+    _ingest(conn, cfg, [_rec(locality="Bt Road", project=None, lat=22.6500837, lng=88.3789669)])
+    assert conn.execute("select locality from listings").fetchone()[0] == "Belgharia / Dunlop"
+
+
+def test_far_from_every_area_keeps_its_name(conn, cfg):
+    _ingest(conn, cfg, [_rec(locality="Patharghata", project=None, lat=22.5684389, lng=88.5251068)])
+    assert conn.execute("select locality from listings").fetchone()[0] == "Patharghata"
+
+
+def test_point_outside_every_area_radius_is_not_moved_across_the_river(conn, cfg):
+    _ingest(conn, cfg, [_rec(locality="Kolkatta Gpo", project=None, lat=22.5729311, lng=88.3473868)])
+    assert conn.execute("select locality from listings").fetchone()[0] == "Kolkatta Gpo"

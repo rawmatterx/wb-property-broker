@@ -44,6 +44,16 @@ def map_locality(cfg: Config, raw: str | None, title: str | None) -> str:
     return best[0] if best else raw
 
 
+def nearest_area(cfg: Config, lat: float, lng: float) -> str | None:
+    """The nearest configured area whose own radius contains the point. For site localities that
+    are roads spanning several areas (e.g. "Bt Road"). Kept tight: a looser distance put central
+    Kolkata in Howrah, across the river."""
+    from pb.geo import haversine_km
+    best = min(((haversine_km(lat, lng, a.lat, a.lng), a) for a in cfg.areas),
+               key=lambda t: t[0], default=None)
+    return best[1].name if best and best[0] <= best[1].radius_km else None
+
+
 def _to_bool(v):
     if v is None or isinstance(v, bool):
         return v
@@ -93,6 +103,8 @@ def normalise(rec: dict, cfg: Config) -> tuple[Listing | None, str | None]:
     lst.area_sqft, lst.land_area_sqft = area, land
     for f in ("lat", "lng"):
         setattr(lst, f, _to_float(rec.get(f)))
+    if not cfg.area(lst.locality) and lst.lat is not None and lst.lng is not None:
+        lst.locality = nearest_area(cfg, lst.lat, lst.lng) or lst.locality
     reason = None if (lst.price and lst.area_sqft) else "missing price/area"
     return lst, reason
 
