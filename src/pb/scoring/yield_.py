@@ -10,6 +10,7 @@ from pb.models import Listing
 from pb.scoring.util import lin, safe_median
 
 MIN_LOCAL_COMPS = 5
+NEIGHBOUR_MAX_KM = 8.0
 
 
 @dataclass
@@ -19,20 +20,30 @@ class RentEstimate:
     confidence: str  # "ok" | "low" | "none"
 
 
-def _neighbours(cfg: Config, locality: str, n: int = 2) -> list[str]:
+def _neighbours(cfg: Config, locality: str, n: int = 3) -> list[str]:
+    """Nearby areas on the same side of the river, nearest first."""
     a = cfg.area(locality)
     if not a:
         return []
-    others = sorted((o for o in cfg.areas if o.name != a.name),
-                    key=lambda o: haversine_km(a.lat, a.lng, o.lat, o.lng))
-    return [o.name for o in others[:n]]
+    near = [(haversine_km(a.lat, a.lng, o.lat, o.lng), o.name) for o in cfg.areas
+            if o.name != a.name and o.bank == a.bank]
+    return [name for d, name in sorted(near) if d <= NEIGHBOUR_MAX_KM][:n]
+
+
+def shrink_by_confidence(score: float, comps: int) -> float:
+    """With 1–2 comparables, pull the yield score part of the way to a neutral 50."""
+    if comps <= 0 or comps >= 3:
+        return score
+    return 50 + (score - 50) * comps / 3
 
 
 def _comps(conn, lst: Listing, localities: list[str], since: str, comp_type: str) -> list[float]:
     q = ("select price, area_sqft, bhk, subtype from listings where kind='rent' and type=? "
          f"and locality in ({','.join('?' * len(localities))}) and invalid_reason is null "
          "and last_seen>=? and area_sqft between ? and ?")
-    rows = conn.execute(q, (comp_type, *localities, since, lst.area_sqft * 0.8, lst.area_sqft * 1.2)).fetchall()
+    band = 0.1 if lst.type in ("flat", "house") and lst.bhk is None else 0.2  # no BHK: match size tighter
+    rows = conn.execute(q, (comp_type, *localities, since, lst.area_sqft * (1 - band),
+                            lst.area_sqft * (1 + band))).fetchall()
     out = []
     for r in rows:
         if lst.type in ("flat", "house") and lst.bhk is not None and r["bhk"] != lst.bhk:

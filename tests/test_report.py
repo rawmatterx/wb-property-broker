@@ -132,3 +132,23 @@ def test_tables_scroll_on_narrow_screens(run):
     _, _, html, _ = run
     m = re.search(r"@media \(max-width: ?760px\) \{([^}]*\})", html)
     assert m and "overflow-x:auto" in m.group(1).replace(" ", "")
+
+
+def test_summary_md_carries_run_notes(run):
+    _, _, _, md = run
+    assert "Offline run" in md
+    assert "squareyards" in md
+
+
+def test_cli_prints_why_enrich_and_satellite_did_nothing(tmp_path, monkeypatch):
+    import shutil
+    from typer.testing import CliRunner
+    import pb.cli as cli
+    shutil.copytree(ROOT / "config", tmp_path / "config")
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.delenv("GOOGLE_MAPS_API_KEY", raising=False)
+    monkeypatch.delenv("EE_PROJECT", raising=False)
+    r = CliRunner()
+    assert "GOOGLE_MAPS_API_KEY not set" in r.invoke(cli.app, ["enrich"]).output
+    assert "Earth Engine" in r.invoke(cli.app, ["satellite"]).output

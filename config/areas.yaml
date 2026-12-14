@@ -55,11 +55,13 @@ areas:
     lng: 88.3250
     radius_km: 1.5
     aliases: [Howrah, Shibpur, Santragachi, Kadamtala, Howrah Maidan]
+    bank: west
   - name: Uttarpara / Konnagar
     lat: 22.6650
     lng: 88.3450
     radius_km: 1.5
     aliases: [Uttarpara, Konnagar, Hindmotor, Bally]
+    bank: west
   - name: Rajpur
     lat: 22.4300
     lng: 88.4250

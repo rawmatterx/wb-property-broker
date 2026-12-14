@@ -16,7 +16,7 @@ from pb.scoring.price_rise import PriceRiseCtx, price_rise_score
 from pb.scoring.transport import transport_score
 from pb.scoring.util import grade_for, safe_median
 from pb.scoring.weights import LABELS, WEIGHTS
-from pb.scoring.yield_ import estimate_rent, yield_score
+from pb.scoring.yield_ import estimate_rent, shrink_by_confidence, yield_score
 
 FLOOD_SHARE_LIMIT = 0.15
 CHEAP_LIMIT_PCT = -30.0
@@ -105,6 +105,8 @@ def score_listing(conn: sqlite3.Connection, cfg: Config, lst: Listing, today: da
         est = estimate_rent(conn, cfg, lst, today)
         rent = lst.pre_leased_rent or est.rent
         comp["yield"], net = yield_score(lst, rent, cost.total, cfg)
+        if not lst.pre_leased_rent:
+            comp["yield"] = shrink_by_confidence(comp["yield"], est.comps)
         extras.update(rent=rent, rent_comps=est.comps, rent_confidence=est.confidence,
                       net_yield=net, gross_yield=round(rent * 12 / lst.price, 5) if rent else None)
         if lst.pre_leased_rent:

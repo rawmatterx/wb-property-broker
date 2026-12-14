@@ -137,6 +137,10 @@ def _summary_md(ctx: dict) -> str:
     for b, rows in ctx["band_tops"]:
         lines += ["", f"## {b.label}", "", lines[2], lines[3]]
         lines += [_md_row(n, i) for n, i in enumerate(rows, 1)]
+    if ctx["notes"] or ctx["skipped_sites"]:
+        lines += ["", "**Notes:**"] + [f"- {n}" for n in ctx["notes"]]
+        if ctx["skipped_sites"]:
+            lines.append(f"- Sites skipped this run: {', '.join(ctx['skipped_sites'])}")
     lines += ["", f"{len(ctx['rejected'])} listing(s) rejected — see the full report.",
               "", "Price-rise scores are an early estimate. Not financial advice.", ""]
     return "\n".join(lines)

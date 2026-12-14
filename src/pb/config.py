@@ -13,6 +13,7 @@ class Area:
     lng: float
     radius_km: float = 1.5
     aliases: list[str] = field(default_factory=list)
+    bank: str = "east"  # side of the Hooghly; rent comps are not borrowed across the river
 
 
 @dataclass

@@ -42,6 +42,8 @@ def enrich():
     cfg, conn = _ctx()
     s = enrich_all(conn, cfg, client_from_env(conn))
     typer.echo(f"enriched {s.done}, skipped {s.skipped}, failed {s.failed}")
+    if s.message:
+        typer.echo(s.message)
 
 
 @app.command()
@@ -49,8 +51,11 @@ def satellite(force: bool = False):
     """Refresh per-locality built-up growth and flood data from Earth Engine."""
     from pb.satellite import refresh_localities, adapter_from_env
     cfg, conn = _ctx()
-    done = refresh_localities(conn, cfg, date.today(), adapter_from_env(), force=force)
+    notes: list[str] = []
+    done = refresh_localities(conn, cfg, date.today(), adapter_from_env(), force=force, notes=notes)
     typer.echo(f"refreshed {len(done)} localities: {', '.join(done) or '-'}")
+    for n in notes:
+        typer.echo(n)
 
 
 @app.command()
@@ -91,6 +96,8 @@ def run(offline: bool = False, skipped_sites: str = typer.Option("", help="comma
     sites = [x.strip() for x in skipped_sites.split(",") if x.strip()]
     rid = score_all(conn, cfg, date.today(), None, notes=notes, skipped_sites=sites)
     html, md = render_report(conn, cfg, rid, ROOT / "reports" / date.today().isoformat())
+    for n in notes:
+        typer.echo(n)
     typer.echo(f"{html}\n{md}")
 
 
