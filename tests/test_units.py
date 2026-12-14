@@ -33,3 +33,9 @@ def test_area_units():
     assert parse_area("3 Katha", None) == 2160
     assert parse_area(None, None) is None
     assert parse_area("n/a", None) is None
+
+
+def test_rent_with_slash_per_month():
+    # Square Yards shows rents as "₹ 96,000 / Per Month"
+    assert parse_price("₹ 96,000 / Per Month") == 96_000
+    assert parse_price("₹ 22,000 /month") == 22_000

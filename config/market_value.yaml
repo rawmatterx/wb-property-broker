@@ -88,3 +88,18 @@ Rajpur:
   house: *id001
   plot: *id001
   commercial: *id001
+Belgharia / Dunlop:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Sodepur / Khardah:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001
+Barrackpore:
+  flat: *id001
+  house: *id001
+  plot: *id001
+  commercial: *id001

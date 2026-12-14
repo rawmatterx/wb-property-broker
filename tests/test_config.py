@@ -8,6 +8,7 @@ LAUNCH_AREAS = {
     "New Town / Rajarhat", "Kaikhali / VIP Road", "Dum Dum", "Madhyamgram / Barasat",
     "Behala / Joka", "Garia / Narendrapur / Sonarpur", "Baranagar / Dakshineswar",
     "Howrah / Shibpur", "Uttarpara / Konnagar", "Rajpur",
+    "Belgharia / Dunlop", "Sodepur / Khardah", "Barrackpore",
 }
 
 

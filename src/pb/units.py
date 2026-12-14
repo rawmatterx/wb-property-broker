@@ -33,7 +33,7 @@ def parse_price(s: str | int | float | None) -> int | None:
         if m:
             return int(round(float(m.group(1)) * mult))
     m = re.search(_NUM, text)
-    if m and re.fullmatch(r"[\d.\s]*(/\s*month|per month|pm|onwards)?\s*", text):
+    if m and re.fullmatch(r"[\d.\s]*(/?\s*(per )?month|pm|onwards)?\s*", text):
         return int(round(float(m.group(1))))
     return None
 

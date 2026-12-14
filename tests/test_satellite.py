@@ -55,7 +55,7 @@ def test_percentiles(conn):
 def test_refresh_writes_features(conn, cfg):
     ee = FakeEE(built={2018: 0.3, 2025: 0.45})
     done = refresh_localities(conn, cfg, date(2026, 12, 14), ee)
-    assert len(done) == 10
+    assert len(done) == len(cfg.areas)
     v = dict(conn.execute("select feature, value from locality_features where locality='Dum Dum'").fetchall())
     assert v == {"built_2018": 0.3, "built_latest": 0.45, "flood_share": 0.05}
 
@@ -66,7 +66,7 @@ def test_refresh_skips_fresh(conn, cfg):
     ee = FakeEE()
     assert refresh_localities(conn, cfg, date(2026, 12, 14), ee) == []
     assert ee.calls == 0
-    assert len(refresh_localities(conn, cfg, date(2026, 12, 14), ee, force=True)) == 10
+    assert len(refresh_localities(conn, cfg, date(2026, 12, 14), ee, force=True)) == len(cfg.areas)
 
 
 def test_ee_unavailable_neutral(conn, cfg):
