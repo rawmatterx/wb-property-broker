@@ -14,6 +14,7 @@ SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS listings (
   {_LISTING_COLS},
   invalid_reason TEXT,
+  project_key TEXT,
   extra_json TEXT
 );
 CREATE TABLE IF NOT EXISTS listing_urls (

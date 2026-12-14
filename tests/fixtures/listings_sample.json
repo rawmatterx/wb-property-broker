@@ -1,0 +1,16 @@
+[
+  {"source": "99acres", "url": "https://www.99acres.com/a1", "type": "flat", "kind": "sale",
+   "locality": "New Town", "title": "2 BHK in Sunrise Heights", "project": "Sunrise Heights",
+   "builder": "Sunrise Developers", "rera_no": "WBRERA/P/NOR/2023/000101", "bhk": 2,
+   "price": "42 L", "area": 850, "area_unit": "sqft", "possession": "ready", "maintenance": 2000},
+  {"source": "magicbricks", "url": "https://www.magicbricks.com/b1", "type": "flat", "kind": "sale",
+   "locality": "Rajarhat New Town", "title": "2BHK Sunrise Heights, New Town", "project": "Sunrise-Heights",
+   "bhk": 2, "price": "42.5 Lac", "area": "870 sq.ft", "possession": "ready"},
+  {"source": "99acres", "url": "https://www.99acres.com/a2", "type": "flat", "kind": "sale",
+   "locality": "Behala", "title": "1 BHK flat", "bhk": 1, "price": "price on request", "area": 520},
+  {"source": "housing", "url": "https://housing.com/r1", "type": "flat", "kind": "rent",
+   "locality": "New Town", "bhk": 2, "price": "₹19,000", "area": 860},
+  {"source": "housing", "url": "https://housing.com/p1", "type": "plot", "kind": "sale",
+   "locality": "Rajpur", "title": "3 katha plot", "price": "24 L", "area": 3, "area_unit": "katha",
+   "road_width_ft": 16, "land_type": "bastu", "approved_layout": true}
+]

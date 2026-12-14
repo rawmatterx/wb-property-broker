@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Extracted listings",
+  "description": "One file per site per run: a JSON array of listing objects. Copy values as shown on the page; pb parses units. Leave a field out if the page does not show it. Never guess.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["source", "url", "type", "kind", "locality", "price"],
+    "properties": {
+      "source": {"type": "string", "description": "Site id: 99acres | magicbricks | housing | nobroker | squareyards"},
+      "url": {"type": "string", "description": "Direct link to the listing"},
+      "type": {"enum": ["flat", "house", "plot", "commercial"]},
+      "kind": {"enum": ["sale", "rent"]},
+      "locality": {"type": "string", "description": "Locality as written on the page, e.g. 'Rajarhat New Town'"},
+      "title": {"type": "string"},
+      "price": {"type": ["string", "number"], "description": "As shown: '45 L', '1.2 Cr', '₹18,500' (rent per month)"},
+      "price_note": {"type": "string", "description": "Any reason given for a low price (distress sale, urgent, etc.)"},
+      "area": {"type": ["string", "number"], "description": "Carpet area if shown, else super/built-up. Plots: land size"},
+      "area_unit": {"type": "string", "description": "sqft | katha | decimal | sqm (omit if inside 'area' text)"},
+      "land_area": {"type": ["string", "number"], "description": "Houses: land size"},
+      "land_area_unit": {"type": "string"},
+      "bhk": {"type": ["integer", "string"]},
+      "floor": {"type": ["integer", "string"]},
+      "maintenance": {"type": ["string", "number"], "description": "Monthly maintenance"},
+      "project": {"type": "string"},
+      "builder": {"type": "string"},
+      "rera_no": {"type": "string", "description": "WBRERA registration number if shown"},
+      "possession": {"type": "string", "description": "ready | under construction (as shown)"},
+      "furnishing": {"type": "string"},
+      "road_width_ft": {"type": ["number", "string"], "description": "Plots/houses: width of road in front"},
+      "land_type": {"type": "string", "description": "Plots/houses: bastu | agricultural | other (as stated). Omit if not stated."},
+      "approved_layout": {"type": "boolean"},
+      "corner": {"type": "boolean"},
+      "frontage": {"type": "boolean", "description": "Commercial: on a main road"},
+      "subtype": {"type": "string", "description": "Commercial: shop | office | showroom"},
+      "pre_leased_rent": {"type": ["string", "number"], "description": "Commercial: current tenant's monthly rent"},
+      "lat": {"type": "number"},
+      "lng": {"type": "number"}
+    }
+  }
+}
