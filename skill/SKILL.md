@@ -23,7 +23,9 @@ The toolkit does all scoring. Your job is to read listing pages, write what they
 3. **Score and report:** `.venv/bin/pb run --skipped-sites <comma list of sites you could not read>`.
    Add `--offline` only if `.env` has no keys yet (transit and satellite then use cache or neutral values).
 4. **Show** `summary.md` in chat: the overall top 10, then the best in each budget band. Say which sites were read and which were skipped and why.
-5. **Offer** to publish `report.html` as a private artifact. Offer `pb watch add <id>` for listings the user likes.
+   Only listings scoring above `min_score` (50, in `config/settings.yaml`) are shown; the rest are counted as hidden.
+5. **Open** `reports/<date>/report.html`. It is a KPI dashboard: four summary tiles (listings shown and hidden, best deal, best net yield, rejected), Top picks, the three budget bands side by side as ranked cards, tables by property type, then one card per listing (score bars, why/risks, a money grid with cash flow, land-record checklist for plots and houses, listing and Maps links). It is one offline HTML file, inline CSS, no scripts; the template is `src/pb/templates/report.html.j2` and the Superdesign project state is in `.superdesign/`.
+6. **Offer** to publish `report.html` as a private artifact. Offer `pb watch add <id>` for listings the user likes.
 
 ## Rules
 

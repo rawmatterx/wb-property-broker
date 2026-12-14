@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "report.html": {
+      "targetKind": "existing-ui",
+      "projectId": "490bbd64-709f-423f-af91-86c70567c4b7",
+      "baselineDraftId": "5f5a49c0-5006-418e-81de-09a6ccb4264d",
+      "activeDraftId": "5f5a49c0-5006-418e-81de-09a6ccb4264d",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        ".superdesign/tmp/report-sample.html",
+        "src/pb/templates/report.html.j2"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "9c665a45246c4ee077616e737999a31e89a45603a2a937e1dfac369c8d5c3611",
+        ".superdesign/tmp/report-sample.html": "77ad6ecc0e55792f8354c9567aa16f45abed7f08ab1ed021c5eb97da5b9f82e6",
+        "src/pb/templates/report.html.j2": "656d0a271926dc2c704f5261be3a632efb3e1c549a72d84730683d861bd929c8"
+      },
+      "components": [],
+      "drafts": {
+        "5f5a49c0-5006-418e-81de-09a6ccb4264d": {
+          "title": "Current report",
+          "visualDirection": "faithful reproduction",
+          "role": "baseline"
+        },
+        "80593a05-3408-40b3-ad7e-5c2c4a2887e2": {
+          "title": "Property Deals - KPI Dashboard",
+          "visualDirection": "KPI tiles + side-by-side budget-band columns",
+          "role": "branch"
+        },
+        "756b5228-ab6e-4e85-a02e-7cac4035d41f": {
+          "title": "Ranked Deal Feed - Property Deals",
+          "visualDirection": "ranked deal rows grouped by budget band + 2-col cards",
+          "role": "branch"
+        }
+      },
+      "model": "gemini-3.1-pro"
+    }
+  }
+}
